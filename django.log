@@ -1,0 +1,64 @@
+Watching for file changes with StatReloader
+Not Found: /
+"GET / HTTP/1.1" 404 2547
+Not Found: /favicon.ico
+"GET /favicon.ico HTTP/1.1" 404 2598
+Forbidden: /api/
+"GET /api/ HTTP/1.1" 403 65
+Not Found: /auth/
+"GET /auth/ HTTP/1.1" 404 2950
+Forbidden: /api/
+"GET /api/ HTTP/1.1" 403 65
+C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\realtime_map\views.py changed, reloading.
+Watching for file changes with StatReloader
+C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\realtime_map\serializers.py changed, reloading.
+Watching for file changes with StatReloader
+C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\tu_proyecto\settings.py changed, reloading.
+Watching for file changes with StatReloader
+C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\tu_proyecto\settings.py changed, reloading.
+Watching for file changes with StatReloader
+C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\tu_proyecto\settings.py changed, reloading.
+Watching for file changes with StatReloader
+Forbidden: /api/
+"GET /api/ HTTP/1.1" 403 65
+Forbidden: /api/
+"GET /api/ HTTP/1.1" 403 65
+Forbidden: /api/
+"GET /api/ HTTP/1.1" 403 65
+C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\realtime_map\views.py changed, reloading.
+Watching for file changes with StatReloader
+C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\tu_proyecto\urls.py changed, reloading.
+Watching for file changes with StatReloader
+Forbidden: /api/
+"GET /api/ HTTP/1.1" 403 65
+Internal Server Error: /
+Traceback (most recent call last):
+  File "C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\realtime_map\views.py", line 144, in map_view
+    return render(request, 'map.html')
+  File "C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\venv\Lib\site-packages\django\shortcuts.py", line 25, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+  File "C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\venv\Lib\site-packages\django\template\loader.py", line 61, in render_to_string
+    template = get_template(template_name, using=using)
+  File "C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\venv\Lib\site-packages\django\template\loader.py", line 19, in get_template
+    raise TemplateDoesNotExist(template_name, chain=chain)
+django.template.exceptions.TemplateDoesNotExist: map.html
+"GET / HTTP/1.1" 500 84615
+C:\Users\LENOVO\Desktop\Practica-Django\Practica_Mapa\realtime_map\views.py changed, reloading.
+Watching for file changes with StatReloader
+"GET / HTTP/1.1" 200 30451
+Forbidden: /api/markers/
+"GET /api/markers/ HTTP/1.1" 403 65
+Forbidden: /api/markers/
+"GET /api/markers/ HTTP/1.1" 403 65
+Forbidden: /api/markers/
+"GET /api/markers/ HTTP/1.1" 403 65
+Forbidden: /api/markers/
+"GET /api/markers/ HTTP/1.1" 403 65
+Forbidden: /api/locations/update_location/
+"POST /api/locations/update_location/ HTTP/1.1" 403 65
+Forbidden: /api/locations/live_users/
+"GET /api/locations/live_users/ HTTP/1.1" 403 65

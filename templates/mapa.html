@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa en Tiempo Real</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 350px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 0 20px 20px 0;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .map-container {
+            flex: 1;
+            position: relative;
+            border-radius: 20px 0 0 20px;
+            overflow: hidden;
+            margin: 10px 10px 10px 0;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .app-title {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .app-subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .controls-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 2px solid #dee2e6;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-online {
+            background: #28a745;
+        }
+
+        .status-offline {
+            background: #dc3545;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .marker-form {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .users-list {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .user-time {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 10000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="app-header">
+                <h1 class="app-title">MapaRealTime</h1>
+                <p class="app-subtitle">Seguimiento en tiempo real</p>
+            </div>
+
+            <div class="status-indicator">
+                <div class="status-dot status-offline" id="statusDot"></div>
+                <span id="statusText">Desconectado</span>
+            </div>
+
+            <div class="controls-section">
+                <h3 class="section-title">Usuario</h3>
+                <div class="form-group">
+                    <label class="form-label">Nombre de usuario</label>
+                    <input type="text" class="form-input" id="usernameInput" placeholder="Ingresa tu nombre" value="anonymous">
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <h3 class="section-title">Ubicación</h3>
+                <div class="control-group">
+                    <button class="btn btn-primary" id="shareLocation">
+                        <span class="loading" id="locationLoading" style="display: none;"></span>
+                        Compartir Ubicación
+                    </button>
+                </div>
+                <div class="control-group">
+                    <button class="btn btn-secondary" id="stopSharing">
+                        Detener Compartir
+                    </button>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <h3 class="section-title">Marcadores</h3>
+                <button class="btn btn-secondary" id="toggleMarkerMode">
+                    Añadir Marcador
+                </button>
+                
+                <div class="marker-form" id="markerForm" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Título</label>
+                        <input type="text" class="form-input" id="markerTitle" placeholder="Nombre del marcador">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-textarea" id="markerDescription" placeholder="Descripción opcional"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tipo</label>
+                        <select class="form-select" id="markerType">
+                            <option value="custom">Personalizado</option>
+                            <option value="place">Lugar</option>
+                            <option value="event">Evento</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Color</label>
+                        <input type="color" class="form-input" id="markerColor" value="#FF0000">
+                    </div>
+                    <button class="btn btn-primary" id="cancelMarker">Cancelar</button>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <h3 class="section-title">Usuarios Activos</h3>
+                <div class="users-list" id="usersList">
+                    <p style="color: #666; text-align: center;">No hay usuarios activos</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    
+    <script>
+        class RealtimeMap {
+            constructor() {
+                this.map = null;
+                this.userMarkers = new Map();
+                this.customMarkers = new Map();
+                this.isSharing = false;
+                this.watchId = null;
+                this.updateInterval = null;
+                this.markerMode = false;
+                this.pendingMarker = null;
+                
+                // Configuración de la API (ajusta según tu servidor)
+                this.apiBase = '/api'; // Cambia por tu URL de API
+                
+                this.init();
+            }
+            
+            init() {
+                this.initMap();
+                this.setupEventListeners();
+                this.loadMarkers();
+                this.startLocationUpdates();
+            }
+            
+            initMap() {
+                // Inicializar mapa centrado en Colombia
+                this.map = L.map('map').setView([4.6097, -74.0817], 6);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    maxZoom: 18
+                }).addTo(this.map);
+                
+                // Manejar clicks en el mapa para añadir marcadores
+                this.map.on('click', (e) => {
+                    if (this.markerMode) {
+                        this.handleMapClick(e);
+                    }
+                });
+            }
+            
+            setupEventListeners() {
+                document.getElementById('shareLocation').addEventListener('click', () => {
+                    this.toggleLocationSharing();
+                });
+                
+                document.getElementById('stopSharing').addEventListener('click', () => {
+                    this.stopLocationSharing();
+                });
+                
+                document.getElementById('toggleMarkerMode').addEventListener('click', () => {
+                    this.toggleMarkerMode();
+                });
+                
+                document.getElementById('cancelMarker').addEventListener('click', () => {
+                    this.cancelMarkerMode();
+                });
+            }
+            
+            toggleLocationSharing() {
+                if (!this.isSharing) {
+                    this.startLocationSharing();
+                } else {
+                    this.stopLocationSharing();
+                }
+            }
+            
+            startLocationSharing() {
+                if (!navigator.geolocation) {
+                    this.showNotification('La geolocalización no está disponible', 'error');
+                    return;
+                }
+                
+                const loadingEl = document.getElementById('locationLoading');
+                const btnEl = document.getElementById('shareLocation');
+                
+                loadingEl.style.display = 'inline-block';
+                btnEl.style.opacity = '0.7';
+                
+                const options = {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 60000
+                };
+                
+                this.watchId = navigator.geolocation.watchPosition(
+                    (position) => this.handleLocationUpdate(position),
+                    (error) => this.handleLocationError(error),
+                    options
+                );
+                
+                this.isSharing = true;
+                this.updateStatus('online');
+                
+                // Actualizar cada 30 segundos
+                this.updateInterval = setInterval(() => {
+                    this.loadLiveUsers();
+                }, 30000);
+                
+                loadingEl.style.display = 'none';
+                btnEl.style.opacity = '1';
+                btnEl.textContent = 'Compartiendo...';
+            }
+            
+            stopLocationSharing() {
+                if (this.watchId) {
+                    navigator.geolocation.clearWatch(this.watchId);
+                    this.watchId = null;
+                }
+                
+                if (this.updateInterval) {
+                    clearInterval(this.updateInterval);
+                    this.updateInterval = null;
+                }
+                
+                this.isSharing = false;
+                this.updateStatus('offline');
+                
+                const btnEl = document.getElementById('shareLocation');
+                btnEl.textContent = 'Compartir Ubicación';
+            }
+            
+            handleLocationUpdate(position) {
+                const { latitude, longitude, accuracy } = position.coords;
+                
+                // Enviar ubicación al servidor
+                this.sendLocationUpdate(latitude, longitude, accuracy);
+                
+                // Centrar mapa en la ubicación actual (solo la primera vez)
+                if (!this.userLocation) {
+                    this.map.setView([latitude, longitude], 15);
+                }
+                
+                this.userLocation = { latitude, longitude };
+            }
+            
+            handleLocationError(error) {
+                console.error('Error de geolocalización:', error);
+                this.showNotification('Error al obtener ubicación', 'error');
+                this.stopLocationSharing();
+            }
+            
+            async sendLocationUpdate(lat, lng, accuracy) {
+                const username = document.getElementById('usernameInput').value || 'anonymous';
+                
+                try {
+                    const response = await fetch(`${this.apiBase}/locations/update_location/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            latitude: lat,
+                            longitude: lng,
+                            accuracy: accuracy,
+                            username: username
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        this.loadLiveUsers();
+                    }
+                } catch (error) {
+                    console.error('Error enviando ubicación:', error);
+                }
+            }
+            
+            async loadLiveUsers() {
+                try {
+                    const response = await fetch(`${this.apiBase}/locations/live_users/`);
+                    if (response.ok) {
+                        const users = await response.json();
+                        this.updateUserMarkers(users);
+                        this.updateUsersList(users);
+                    }
+                } catch (error) {
+                    console.error('Error cargando usuarios:', error);
+                }
+            }
+            
+            updateUserMarkers(users) {
+                // Limpiar marcadores anteriores
+                this.userMarkers.forEach(marker => {
+                    this.map.removeLayer(marker);
+                });
+                this.userMarkers.clear();
+                
+                // Añadir nuevos marcadores
+                users.forEach(user => {
+                    const marker = L.circleMarker([user.latitude, user.longitude], {
+                        radius: 8,
+                        fillColor: '#007bff',
+                        color: '#ffffff',
+                        weight: 2,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    });
+                    
+                    marker.bindPopup(`
+                        <div style="text-align: center;">
+                            <strong>${user.user.username}</strong><br>
+                            <small>${new Date(user.timestamp).toLocaleString()}</small><br>
+                            <small>Precisión: ${user.accuracy}m</small>
+                        </div>
+                    `);
+                    
+                    marker.addTo(this.map);
+                    this.userMarkers.set(user.user.id, marker);
+                });
+            }
+            
+            updateUsersList(users) {
+                const usersList = document.getElementById('usersList');
+                
+                if (users.length === 0) {
+                    usersList.innerHTML = '<p style="color: #666; text-align: center;">No hay usuarios activos</p>';
+                    return;
+                }
+                
+                usersList.innerHTML = users.map(user => `
+                    <div class="user-item">
+                        <div class="user-avatar">
+                            ${user.user.username.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="user-info">
+                            <div class="user-name">${user.user.username}</div>
+                            <div class="user-time">${this.getTimeAgo(new Date(user.timestamp))}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            async loadMarkers() {
+                try {
+                    const response = await fetch(`${this.apiBase}/markers/`);
+                    if (response.ok) {
+                        const markers = await response.json();
+                        this.displayCustomMarkers(markers);
+                    }
+                } catch (error) {
+                    console.error('Error cargando marcadores:', error);
+                }
+            }
+            
+            displayCustomMarkers(markers) {
+                // Limpiar marcadores anteriores
+                this.customMarkers.forEach(marker => {
+                    this.map.removeLayer(marker);
+                });
+                this.customMarkers.clear();
+                
+                // Añadir nuevos marcadores
+                markers.forEach(markerData => {
+                    const icon = L.divIcon({
+                        html: `<div style="background-color: ${markerData.color}; width: 20px; height: 20px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
+                        iconSize: [20, 20],
+                        iconAnchor: [10, 10],
+                        popupAnchor: [0, -10]
+                    });
+                    
+                    const marker = L.marker([markerData.latitude, markerData.longitude], { icon });
+                    
+                    marker.bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h4 style="margin: 0 0 8px 0; color: ${markerData.color};">${markerData.title}</h4>
+                            ${markerData.description ? `<p style="margin: 0 0 8px 0; font-size: 14px;">${markerData.description}</p>` : ''}
+                            <div style="font-size: 12px; color: #666;">
+                                <div><strong>Tipo:</strong> ${this.getMarkerTypeLabel(markerData.marker_type)}</div>
+                                <div><strong>Creado por:</strong> ${markerData.created_by.username}</div>
+                                <div><strong>Fecha:</strong> ${new Date(markerData.created_at).toLocaleDateString()}</div>
+                            </div>
+                        </div>
+                    `);
+                    
+                    marker.addTo(this.map);
+                    this.customMarkers.set(markerData.id, marker);
+                });
+            }
+            
+            toggleMarkerMode() {
+                this.markerMode = !this.markerMode;
+                const btn = document.getElementById('toggleMarkerMode');
+                const form = document.getElementById('markerForm');
+                
+                if (this.markerMode) {
+                    btn.textContent = 'Cancelar Marcador';
+                    btn.className = 'btn btn-secondary';
+                    form.style.display = 'block';
+                    this.map.getContainer().style.cursor = 'crosshair';
+                    this.showNotification('Haz clic en el mapa para añadir un marcador', 'info');
+                } else {
+                    this.cancelMarkerMode();
+                }
+            }
+            
+            cancelMarkerMode() {
+                this.markerMode = false;
+                const btn = document.getElementById('toggleMarkerMode');
+                const form = document.getElementById('markerForm');
+                
+                btn.textContent = 'Añadir Marcador';
+                btn.className = 'btn btn-secondary';
+                form.style.display = 'none';
+                this.map.getContainer().style.cursor = '';
+                
+                if (this.pendingMarker) {
+                    this.map.removeLayer(this.pendingMarker);
+                    this.pendingMarker = null;
+                }
+                
+                // Limpiar formulario
+                document.getElementById('markerTitle').value = '';
+                document.getElementById('markerDescription').value = '';
+                document.getElementById('markerType').value = 'custom';
+                document.getElementById('markerColor').value = '#FF0000';
+            }
+            
+            handleMapClick(e) {
+                if (!this.markerMode) return;
+                
+                // Remover marcador temporal anterior
+                if (this.pendingMarker) {
+                    this.map.removeLayer(this.pendingMarker);
+                }
+                
+                const { lat, lng } = e.latlng;
+                
+                // Crear marcador temporal
+                this.pendingMarker = L.circleMarker([lat, lng], {
+                    radius: 8,
+                    fillColor: '#FF0000',
+                    color: '#ffffff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                });
+                
+                this.pendingMarker.addTo(this.map);
+                
+                // Configurar botón de guardar
+                const form = document.getElementById('markerForm');
+                let saveBtn = document.getElementById('saveMarker');
+                
+                if (!saveBtn) {
+                    saveBtn = document.createElement('button');
+                    saveBtn.id = 'saveMarker';
+                    saveBtn.className = 'btn btn-primary';
+                    saveBtn.textContent = 'Guardar Marcador';
+                    saveBtn.style.marginLeft = '10px';
+                    
+                    saveBtn.addEventListener('click', () => {
+                        this.saveMarker(lat, lng);
+                    });
+                    
+                    document.getElementById('cancelMarker').parentNode.appendChild(saveBtn);
+                } else {
+                    saveBtn.onclick = () => this.saveMarker(lat, lng);
+                }
+            }
+            
+            async saveMarker(lat, lng) {
+                const title = document.getElementById('markerTitle').value;
+                const description = document.getElementById('markerDescription').value;
+                const type = document.getElementById('markerType').value;
+                const color = document.getElementById('markerColor').value;
+                const username = document.getElementById('usernameInput').value || 'anonymous';
+                
+                if (!title.trim()) {
+                    this.showNotification('El título es obligatorio', 'error');
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(`${this.apiBase}/markers/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            title,
+                            description,
+                            latitude: lat,
+                            longitude: lng,
+                            marker_type: type,
+                            color,
+                            is_visible: true,
+                            username: username
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        this.showNotification('Marcador guardado correctamente', 'success');
+                        this.cancelMarkerMode();
+                        this.loadMarkers();
+                    } else {
+                        this.showNotification('Error al guardar el marcador', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    this.showNotification('Error de conexión', 'error');
+                }
+            }
+            
+            startLocationUpdates() {
+                // Cargar usuarios cada 30 segundos
+                setInterval(() => {
+                    if (this.isSharing) {
+                        this.loadLiveUsers();
+                    }
+                }, 30000);
+                
+                // Cargar marcadores cada 5 minutos
+                setInterval(() => {
+                    this.loadMarkers();
+                }, 300000);
+            }
+            
+            updateStatus(status) {
+                const statusDot = document.getElementById('statusDot');
+                const statusText = document.getElementById('statusText');
+                
+                if (status === 'online') {
+                    statusDot.className = 'status-dot status-online';
+                    statusText.textContent = 'En línea';
+                } else {
+                    statusDot.className = 'status-dot status-offline';
+                    statusText.textContent = 'Desconectado';
+                }
+            }
+            
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 8px; height: 8px; border-radius: 50%; background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#17a2b8'};"></div>
+                        <span>${message}</span>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.classList.add('show');
+                }, 100);
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+            
+            getTimeAgo(date) {
+                const now = new Date();
+                const diffMs = now - date;
+                const diffMins = Math.floor(diffMs / 60000);
+                const diffHours = Math.floor(diffMins / 60);
+                
+                if (diffMins < 1) return 'Ahora mismo';
+                if (diffMins < 60) return `Hace ${diffMins}m`;
+                if (diffHours < 24) return `Hace ${diffHours}h`;
+                return date.toLocaleDateString();
+            }
+            
+            getMarkerTypeLabel(type) {
+                const types = {
+                    'user': 'Usuario',
+                    'place': 'Lugar',
+                    'event': 'Evento',
+                    'custom': 'Personalizado'
+                };
+                return types[type] || 'Desconocido';
+            }
+        }
+        
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            new RealtimeMap();
+        });
+    </script>
+</body>
+</html>

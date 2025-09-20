@@ -1,0 +1,35 @@
+# Django y DRF
+django
+djangorestframework
+
+# Base de datos
+psycopg2-binary  # Para PostgreSQL
+# Si usas SQLite, no necesitas psycopg2
+
+# CORS
+django-cors-headers
+
+# WebSockets (opcional para tiempo real avanzado)
+channels
+channels-redis
+
+# Cache y Redis
+redis
+django-redis
+
+# Utilidades
+python-decouple  # Para variables de entorno
+pillow # Para imágenes
+django-extensions  # Utilidades adicionales
+
+# Desarrollo
+django-debug-toolbar
+
+# # Testing
+# pytest==7.4.3
+# pytest-django==4.7.0
+# factory-boy==3.3.0
+
+# # Deployment
+# gunicorn==21.2.0
+# whitenoise==6.6.0  # Para servir archivos estáticos
