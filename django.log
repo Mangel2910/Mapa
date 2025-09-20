@@ -62,3 +62,24 @@ Forbidden: /api/locations/update_location/
 "POST /api/locations/update_location/ HTTP/1.1" 403 65
 Forbidden: /api/locations/live_users/
 "GET /api/locations/live_users/ HTTP/1.1" 403 65
+Forbidden: /api/markers/
+"GET /api/markers/ HTTP/1.1" 403 65
+"GET / HTTP/1.1" 200 30494
+Forbidden: /api/markers/
+"GET /api/markers/ HTTP/1.1" 403 65
+"GET / HTTP/1.1" 200 30474
+Forbidden: /api/markers/
+"GET /api/markers/ HTTP/1.1" 403 65
+"GET / HTTP/1.1" 200 30474
+Forbidden: /api/markers/
+"GET /api/markers/ HTTP/1.1" 403 65
+"GET / HTTP/1.1" 200 30474
+Forbidden: /api/markers/
+"GET /api/markers/ HTTP/1.1" 403 65
+"GET / HTTP/1.1" 200 30451
+Forbidden: /api/markers/
+"GET /api/markers/ HTTP/1.1" 403 65
+Forbidden: /api/markers/
+"GET /api/markers/ HTTP/1.1" 403 65
+Forbidden: /api/markers/
+"POST /api/markers/ HTTP/1.1" 403 65
